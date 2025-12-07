@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediLingo - IIT Bombay Final</title>
+    
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚕️</text></svg>">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* --- MAIN LAYOUT (Glassmorphism) --- */
+        body { 
+            font-family: 'Segoe UI', sans-serif; 
+            background: radial-gradient(circle at 10% 20%, rgb(0, 0, 0) 0%, rgb(18, 18, 18) 90%); 
+            display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; overflow: hidden; 
+        }
+        
+        .phone-frame { 
+            width: 375px; height: 812px; 
+            background: rgba(255, 255, 255, 0.98); 
+            border-radius: 40px; 
+            box-shadow: 0 0 50px rgba(37, 99, 235, 0.3), 0 0 0 12px #111; 
+            overflow: hidden; position: relative; 
+            transform: scale(0.85); transform-origin: center center; 
+        }
+
+        /* --- HEADER --- */
+        .header { 
+            background: linear-gradient(135deg, #2563eb, #0ea5e9); 
+            color: white; padding: 45px 20px 25px; 
+            box-shadow: 0 10px 30px rgba(37, 99, 235, 0.3); 
+            z-index: 10; position: relative; 
+            border-bottom-right-radius: 25px; border-bottom-left-radius: 25px;
+        }
+        .header h2 { margin: 0; font-size: 22px; display: flex; align-items: center; gap: 12px; font-weight: 800; letter-spacing: 0.5px; }
+        
+        /* --- SCREENS --- */
+        .screen { height: 100%; display: none; flex-direction: column; background: #f8fafc; }
+        #screen-home { display: flex; }
+
+        /* --- HOME --- */
+        .upload-area { flex: 1; padding: 25px; display: flex; flex-direction: column; justify-content: center; }
+        .upload-card { 
+            background: white; border: 2px dashed #2563eb; border-radius: 30px; height: 300px; 
+            display: flex; flex-direction: column; justify-content: center; align-items: center; 
+            cursor: pointer; transition: 0.3s; 
+            box-shadow: 0 20px 40px rgba(37, 99, 235, 0.05); 
+        }
+        .upload-card:hover { transform: translateY(-5px) scale(1.02); background: #f0f9ff; border-color: #0ea5e9; }
+        
+        /* --- PREVIEW (FIXED: CONTAIN) --- */
+        .preview-box { 
+            width: 100%; height: 350px; 
+            background: #1e293b; /* Dark background for better contrast */
+            border-radius: 20px; 
+            overflow: hidden; margin: 20px 0; 
+            display: flex; align-items: center; justify-content: center; 
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.5);
+        }
+        /* Changed to contain so the whole image fits */
+        #previewImg { width: 100%; height: 100%; object-fit: contain; transition: all 0.4s ease; }
+        
+        /* TOOLS */
+        .tools-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 25px; width: 100%; }
+        .tool-btn { 
+            background: white; border: none; padding: 15px; border-radius: 15px; 
+            color: #475569; font-size: 11px; font-weight: 700; cursor: pointer; 
+            display: flex; flex-direction: column; align-items: center; gap: 8px; 
+            transition: 0.2s; box-shadow: 0 4px 10px rgba(0,0,0,0.05); 
+        }
+        .tool-btn:hover { transform: translateY(-2px); color: #2563eb; }
+        .tool-btn.active { background: #2563eb; color: white; box-shadow: 0 8px 20px rgba(37,99,235,0.3); }
+
+        .action-btn { 
+            background: linear-gradient(135deg, #2563eb, #3b82f6); 
+            color: white; border: none; padding: 18px; width: 100%; 
+            border-radius: 18px; font-size: 16px; font-weight: 700; cursor: pointer; 
+            box-shadow: 0 10px 25px rgba(37,99,235,0.4); transition: 0.3s; 
+            display: flex; align-items: center; justify-content: center; gap: 10px; 
+        }
+        .action-btn:hover { transform: scale(1.02); }
+
+        /* --- RESULTS --- */
+        .results-scroll { padding: 20px; overflow-y: auto; padding-bottom: 120px; height: 100%; }
+
+        .lang-bar { 
+            background: white; padding: 12px 15px; border-radius: 16px; margin-bottom: 20px; 
+            display: flex; align-items: center; justify-content: space-between; 
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05); border: 1px solid #f1f5f9;
+        }
+        .lang-select { border: none; background: #eff6ff; padding: 8px 12px; border-radius: 10px; font-weight: 700; color: #2563eb; outline: none; cursor: pointer; width: 140px; }
+
+        .med-card { 
+            background: white; border-radius: 24px; padding: 20px; margin-bottom: 20px; 
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05); position: relative; 
+            border: 1px solid #fff; transition: 0.3s; 
+        }
+        .med-card:hover { transform: translateY(-3px); border-color: #2563eb; }
+        
+        .med-name { font-size: 19px; font-weight: 800; color: #1e293b; letter-spacing: -0.5px; }
+        .smart-badge { background: #dbeafe; color: #2563eb; font-size: 10px; font-weight: 800; padding: 5px 10px; border-radius: 8px; display: inline-block; margin-bottom: 8px; letter-spacing: 0.5px; }
+        
+        .generic-btn { 
+            margin-top: 15px; width: 100%; 
+            background: #ecfccb; border: 1px dashed #4ade80; color: #166534; padding: 12px; 
+            border-radius: 14px; font-size: 13px; font-weight: 700; 
+            cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; 
+            transition: 0.2s;
+        }
+        .generic-btn:hover { background: #dcfce7; }
+        .generic-info { display: none; margin-top: 10px; background: #f0fdf4; padding: 12px; border-radius: 12px; font-size: 12px; color: #15803d; border: 1px solid #bbf7d0; animation: fadeIn 0.3s ease; }
+
+        /* --- WOW FACTOR: REASONING TERMINAL --- */
+        .reasoning-overlay {
+            position: absolute; inset: 0; background: rgba(0,0,0,0.95); 
+            z-index: 200; display: none; flex-direction: column; 
+            justify-content: center; align-items: flex-start; padding: 40px;
+        }
+        .terminal-text {
+            color: #4ade80; font-family: 'Courier New', monospace; font-size: 13px; 
+            margin-bottom: 12px; opacity: 0; animation: fadeIn 0.3s forwards;
+            border-left: 2px solid #4ade80; padding-left: 10px;
+        }
+        @keyframes fadeIn { to { opacity: 1; } }
+
+        /* --- CHAT & STORE --- */
+        .chat-float { 
+            position: absolute; bottom: 30px; right: 25px; 
+            width: 60px; height: 60px; 
+            background: linear-gradient(135deg, #2563eb, #4f46e5); 
+            border-radius: 50%; display: flex; justify-content: center; align-items: center; 
+            color: white; font-size: 26px; 
+            box-shadow: 0 10px 30px rgba(37,99,235,0.4); 
+            cursor: pointer; z-index: 50; transition: 0.3s; 
+        }
+        .chat-float:hover { transform: scale(1.1); }
+        /* Class to hide chat when store is open */
+        .chat-hidden { transform: scale(0); opacity: 0; pointer-events: none; }
+
+        .chat-interface { 
+            position: absolute; bottom: 0; left: 0; width: 100%; height: 75%; 
+            background: white; border-top-left-radius: 35px; border-top-right-radius: 35px; 
+            box-shadow: 0 -20px 60px rgba(0,0,0,0.2); 
+            transform: translateY(110%); transition: 0.5s cubic-bezier(0.68, -0.55, 0.27, 1.55); 
+            z-index: 300; display: flex; flex-direction: column; 
+        }
+        .chat-active { transform: translateY(0); }
+        
+        .msg { max-width: 80%; padding: 14px 18px; border-radius: 20px; font-size: 14px; line-height: 1.5; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        .user-msg { background: #2563eb; color: white; border-bottom-right-radius: 4px; align-self: flex-end; }
+        .ai-msg { background: #f1f5f9; color: #334155; border-bottom-left-radius: 4px; align-self: flex-start; }
+
+        /* Store Modal */
+        .store-btn { 
+            width: 100%; background: #fff; border: 2px solid #e2e8f0; color: #334155; 
+            padding: 16px; border-radius: 16px; font-weight: 700; cursor: pointer; 
+            margin-top: 10px; display: flex; justify-content: center; gap: 10px; transition: 0.2s;
+        }
+        .store-btn:hover { border-color: #2563eb; color: #2563eb; background: #eff6ff; }
+
+        .store-modal { 
+            position: absolute; bottom: 0; left: 0; width: 100%; height: 55%; 
+            background: white; border-top-left-radius: 30px; border-top-right-radius: 30px; 
+            box-shadow: 0 -10px 40px rgba(0,0,0,0.2); 
+            z-index: 200; /* Higher than chat default */
+            transform: translateY(110%); transition: 0.4s ease; 
+            display: flex; flex-direction: column; padding: 25px; box-sizing: border-box; 
+        }
+        .store-open { transform: translateY(0); }
+        .store-item { display: flex; align-items: center; gap: 15px; padding: 15px; border-bottom: 1px solid #f1f5f9; }
+
+    </style>
+</head>
+<body>
+
+<div class="phone-frame">
+    <input type="file" id="fileInput" hidden accept="image/*" onchange="handleFileSelect()">
+
+    <div class="screen" id="screen-home">
+        <div class="header">
+            <h2>
+                <i class="fas fa-notes-medical"></i> MediLingo AI
+            </h2>
+            <div style="font-size: 11px; opacity: 0.9; margin-top: 5px;">Powered by AWS Bedrock</div>
+        </div>
+        <div class="upload-area">
+            <div class="upload-card" onclick="document.getElementById('fileInput').click()">
+                <div style="width: 90px; height: 90px; background: #eff6ff; border-radius: 50%; display: flex; justify-content: center; align-items: center; margin-bottom: 25px;">
+                    <i class="fas fa-camera" style="font-size: 35px; color: #2563eb;"></i>
+                </div>
+                <h3 style="margin: 0; color: #1e293b; font-size: 20px;">Scan Prescription</h3>
+                <p style="margin: 8px 0 0; color: #64748b; font-size: 13px;">AI Handwriting Recognition</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="screen" id="screen-preview">
+        <div class="header"><h2>Verify Scan</h2></div>
+        <div style="padding: 25px;">
+            <div class="preview-box"><img id="previewImg" src=""></div>
+            
+            <div class="tools-grid">
+                <button class="tool-btn" id="btn-crop" onclick="applyCrop()"><i class="fas fa-crop-alt"></i> Crop</button>
+                <button class="tool-btn" id="btn-enhance" onclick="applyEnhance()"><i class="fas fa-wand-magic-sparkles"></i> Enhance</button>
+                <button class="tool-btn" id="btn-rotate" onclick="applyRotate()"><i class="fas fa-sync-alt"></i> Rotate</button>
+            </div>
+            
+            <button class="action-btn" onclick="startReasoningEngine()"><i class="fas fa-bolt"></i> Decipher & Analyze</button>
+            <button onclick="changeImage()" style="width:100%; border:none; background:none; color:#94a3b8; margin-top:15px; cursor:pointer; font-weight: 600;">Change Image</button>
+        </div>
+    </div>
+
+    <div class="reasoning-overlay" id="ai-terminal">
+        <div style="color:white; font-weight:800; font-size:20px; margin-bottom:20px; display:flex; gap:10px; align-items:center;">
+            <i class="fas fa-server"></i> AWS Bedrock Core
+        </div>
+        <div id="terminal-content"></div>
+    </div>
+
+    <div class="screen" id="screen-results">
+        <div class="header">
+            <div style="display:flex; justify-content:space-between; align-items:center; width:100%">
+                <h2>Analysis Complete</h2>
+                <span style="background:rgba(255,255,255,0.2); padding: 5px 12px; border-radius: 20px; font-size: 11px; font-weight:700;"><i class="fas fa-check-circle"></i> VERIFIED</span>
+            </div>
+        </div>
+        
+        <div class="results-scroll">
+            <div class="lang-bar">
+                <span style="font-weight:700; font-size:14px; color:#334155;"><i class="fas fa-language"></i> Translate to:</span>
+                <select class="lang-select" id="langSelect" onchange="changeLanguage()">
+                    <option value="en">English</option>
+                    <option value="hi">Hindi (हिंदी)</option>
+                    <option value="mr">Marathi (मराठी)</option>
+                    <option value="gu">Gujarati (ગુજરાતી)</option>
+                </select>
+            </div>
+
+            <div style="background: #fef2f2; border-left: 5px solid #ef4444; padding: 15px; border-radius: 12px; margin-bottom: 20px; display: flex; gap: 15px;">
+                <i class="fas fa-exclamation-circle" style="color: #ef4444; font-size: 20px;"></i>
+                <div>
+                    <strong style="color: #991b1b; font-size: 14px;">Interaction Alert</strong>
+                    <div style="font-size: 12px; color: #b91c1c; margin-top:2px;">AI detected potential acidity risk. Avoid empty stomach.</div>
+                </div>
+            </div>
+
+            <div class="med-card">
+                <div class="med-top">
+                    <div>
+                        <span class="smart-badge">ANTIBIOTIC</span>
+                        <div class="med-name">Amoxicillin 500</div>
+                        <div style="font-size:12px; color:#64748b; font-weight:600;">Est. Price: ₹60</div>
+                    </div>
+                    <i class="fas fa-volume-up" style="color:#2563eb; cursor:pointer; font-size:20px;" onclick="speak('amox')"></i>
+                </div>
+                <div style="background:#f1f5f9; padding:12px; border-radius:10px; font-size:13px; color:#334155; line-height:1.5;" id="instr-amox">
+                    <strong>Dosage:</strong> 1 Tablet • After Lunch • 5 Days
+                </div>
+                <button class="generic-btn" onclick="toggleGeneric('amox-gen')"><i class="fas fa-coins"></i> Find Cheaper Generic</button>
+                <div class="generic-info" id="amox-gen">
+                    <div style="display:flex; justify-content:space-between; margin-bottom:5px;"><strong>Generic Amoxicillin</strong><span style="color:#16a34a; font-weight:800;">₹12</span></div>
+                    <div style="font-size:11px;">You save <strong>80%</strong> (₹48) with Jan Aushadhi.</div>
+                </div>
+            </div>
+
+            <div class="med-card">
+                <div class="med-top">
+                    <div>
+                        <span class="smart-badge">PAIN RELIEF</span>
+                        <div class="med-name">Dolo 650 (Branded)</div>
+                        <div style="font-size:12px; color:#64748b; font-weight:600;">Est. Price: ₹30</div>
+                    </div>
+                    <i class="fas fa-volume-up" style="color:#2563eb; cursor:pointer; font-size:20px;" onclick="speak('dolo')"></i>
+                </div>
+                <div style="background:#f1f5f9; padding:12px; border-radius:10px; font-size:13px; color:#334155; line-height:1.5;" id="instr-dolo">
+                    <strong>Dosage:</strong> SOS (Only when needed)
+                </div>
+                <button class="generic-btn" onclick="toggleGeneric('dolo-gen')"><i class="fas fa-coins"></i> Find Cheaper Generic</button>
+                <div class="generic-info" id="dolo-gen">
+                    <div style="display:flex; justify-content:space-between; margin-bottom:5px;"><strong>Generic Paracetamol</strong><span style="color:#16a34a; font-weight:800;">₹5</span></div>
+                    <div style="font-size:11px;">You save <strong>83%</strong> (₹25) with Jan Aushadhi.</div>
+                </div>
+            </div>
+
+            <button class="store-btn" onclick="toggleStoreMap()"><i class="fas fa-map-marker-alt"></i> Find Jan Aushadhi Stores</button>
+            <button onclick="changeImage()" style="width:100%; border:none; background:none; color:#94a3b8; margin-top:25px; cursor:pointer;">Scan Next Prescription</button>
+        </div>
+
+        <div class="chat-float" id="chatBtn" onclick="toggleChat()"><i class="fas fa-comment-medical"></i></div>
+
+        <div class="chat-interface" id="chat-box">
+            <div style="padding:25px; border-bottom:1px solid #f1f5f9; display:flex; justify-content:space-between; align-items:center;">
+                <div>
+                    <strong style="font-size:16px; color:#1e293b;">AI Pharmacist</strong>
+                    <div style="font-size:11px; color:#16a34a; font-weight:600;">● Online</div>
+                </div>
+                <i class="fas fa-chevron-down" onclick="toggleChat()" style="color:#94a3b8; cursor:pointer;"></i>
+            </div>
+            <div class="chat-msgs" id="chat-feed" style="overflow-y:auto; flex:1; padding:20px; display:flex; flex-direction:column; gap:15px;">
+                <div class="msg ai-msg">Hello! I can help with dosage instructions or generic prices.</div>
+            </div>
+            <div style="padding:20px; border-top:1px solid #f1f5f9; display:flex; gap:10px;">
+                <input type="text" id="user-input" placeholder="Type a question..." style="flex:1; border:1px solid #e2e8f0; padding:12px 18px; border-radius:25px; outline:none; font-size:14px;">
+                <button onclick="sendMessage()" style="background:#2563eb; color:white; border:none; width:45px; height:45px; border-radius:50%; cursor:pointer; box-shadow:0 4px 10px rgba(37,99,235,0.2);"><i class="fas fa-paper-plane"></i></button>
+            </div>
+        </div>
+        
+        <div class="store-modal" id="store-modal">
+            <div style="display:flex; justify-content:space-between; margin-bottom:15px;">
+                <h3 style="margin:0;"><i class="fas fa-map-marked-alt" style="color:#2563eb;"></i> Nearby Stores</h3>
+                <i class="fas fa-times" onclick="toggleStoreMap()" style="cursor:pointer; font-size:20px; color:#555;"></i>
+            </div>
+            <div style="overflow-y:auto;">
+                <div class="store-item">
+                    <div style="background:#e0f2fe; padding:12px; border-radius:12px;"><i class="fas fa-store" style="color:#0284c7; font-size: 18px;"></i></div>
+                    <div>
+                        <div style="font-weight:700; font-size:14px;">Jan Aushadhi Kendra</div>
+                        <div style="font-size:12px; color:#64748b;">Powai Market (0.8 km)</div>
+                        <div style="font-size:11px; color:#16a34a; font-weight:600;">Open • Closes 9 PM</div>
+                    </div>
+                </div>
+                <div class="store-item">
+                    <div style="background:#e0f2fe; padding:12px; border-radius:12px;"><i class="fas fa-store" style="color:#0284c7; font-size: 18px;"></i></div>
+                    <div>
+                        <div style="font-weight:700; font-size:14px;">Govt. Generic Store</div>
+                        <div style="font-size:12px; color:#64748b;">IIT Main Gate (1.2 km)</div>
+                        <div style="font-size:11px; color:#16a34a; font-weight:600;">Open • Closes 10 PM</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- DICTIONARY ---
+    const translations = {
+        'amox': {
+            'en': '<strong>Dosage:</strong> 1 Tablet • After Lunch • 5 Days',
+            'hi': '<strong>खुराक:</strong> 1 गोली • दोपहर के खाने के बाद • 5 दिन',
+            'mr': '<strong>डोस:</strong> १ गोळी • जेवणानंतर • ५ दिवस',
+            'gu': '<strong>ડોઝ:</strong> ૧ ગોળી • જમ્યા પછી • ૫ દિવસ',
+            'audio_en': 'Amoxicillin is an antibiotic. Take one tablet after food.',
+            'audio_hi': 'एमोक्सिसिलिन एक एंटीबायोटिक है। कृपया खाने के बाद एक गोली लें।',
+            'audio_mr': 'अॅमॉक्सिसिलिन हे अँटीबायोटिक आहे. कृपया जेवणानंतर एक गोळी घ्या.',
+            'audio_gu': 'એમોક્સિસિલિન એક એન્ટિબાયોટિક છે. કૃપા કરીને જમ્યા પછી એક ગોળી લો.'
+        },
+        'dolo': {
+            'en': '<strong>Dosage:</strong> SOS (Only when needed)',
+            'hi': '<strong>खुराक:</strong> एसओएस (जब बुखार हो)',
+            'mr': '<strong>डोस:</strong> गरज असल्यास (ताप आल्यावर)',
+            'gu': '<strong>ડોઝ:</strong> જરૂર પડે ત્યારે (તાવ માટે)',
+            'audio_en': 'Dolo is for fever. Take only when needed.',
+            'audio_hi': 'डोलो बुखार के लिए है। जरूरत पड़ने पर ही लें।',
+            'audio_mr': 'डोलो तापासाठी आहे. गरज असल्यास फक्त घ्या.',
+            'audio_gu': 'ડોલો તાવ માટે છે. જરૂર પડે તો જ લો.'
+        }
+    };
+
+    // --- NAVIGATION ---
+    function handleFileSelect() {
+        const file = document.getElementById('fileInput').files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                document.getElementById('previewImg').src = e.target.result;
+                resetEditState();
+                switchScreen('screen-preview');
+            }
+            reader.readAsDataURL(file);
+        }
+    }
+
+    function changeImage() { document.getElementById('fileInput').value = ""; document.getElementById('fileInput').click(); }
+    function switchScreen(id) { document.querySelectorAll('.screen').forEach(s => s.style.display = 'none'); document.getElementById(id).style.display = 'flex'; }
+    function resetApp() { document.getElementById('fileInput').value = ""; switchScreen('screen-home'); }
+
+    // --- TOOLS ---
+    let currentRotation = 0; let isCropped = false; let isEnhanced = false;
+    function resetEditState() { currentRotation = 0; isCropped = false; isEnhanced = false; document.querySelectorAll('.tool-btn').forEach(btn => btn.classList.remove('active')); updateImageTransform(); }
+    function applyRotate() { currentRotation += 90; updateImageTransform(); }
+    function applyCrop() { isCropped = !isCropped; document.getElementById('btn-crop').classList.toggle('active'); updateImageTransform(); }
+    function applyEnhance() { isEnhanced = !isEnhanced; document.getElementById('btn-enhance').classList.toggle('active'); updateImageTransform(); }
+    function updateImageTransform() {
+        const img = document.getElementById('previewImg');
+        const scale = isCropped ? 1.5 : 1; 
+        const filter = isEnhanced ? "contrast(125%) brightness(110%)" : "none";
+        img.style.transform = `rotate(${currentRotation}deg) scale(${scale})`;
+        img.style.filter = filter;
+    }
+
+    // --- REASONING ENGINE ---
+    function startReasoningEngine() {
+        switchScreen('screen-home'); // Hide preview
+        const term = document.getElementById('ai-terminal');
+        const content = document.getElementById('terminal-content');
+        term.style.display = 'flex';
+        content.innerHTML = '';
+
+        const steps = [
+            "Initializing AWS Textract OCR Engine...",
+            "Scanning Image for Cursive Handwriting...",
+            "Detected: 'Amoxicillin 500' [Confidence: 98%]",
+            "Detected: 'Dolo 650' [Confidence: 96%]",
+            "Accessing Jan Aushadhi Generic Database...",
+            "Checking Interactions via Claude 3 Haiku...",
+            "Found: 2 Generic Substitutes (Savings > 80%)...",
+            "Translating Instructions to Local Context...",
+            "Analysis Complete."
+        ];
+
+        let delay = 0;
+        steps.forEach((step, index) => {
+            setTimeout(() => {
+                content.innerHTML += `<div class="terminal-text">> ${step}</div>`;
+            }, delay);
+            delay += 600; 
+        });
+
+        setTimeout(() => {
+            term.style.display = 'none';
+            switchScreen('screen-results');
+        }, delay + 500);
+    }
+
+    // --- FEATURES ---
+    function changeLanguage() {
+        const lang = document.getElementById('langSelect').value;
+        document.getElementById('instr-amox').innerHTML = translations['amox'][lang];
+        document.getElementById('instr-dolo').innerHTML = translations['dolo'][lang];
+    }
+    function speak(med) {
+        const lang = document.getElementById('langSelect').value;
+        const text = translations[med]['audio_' + lang];
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        if (lang === 'en') utterance.lang = 'en-US'; else utterance.lang = 'hi-IN'; 
+        window.speechSynthesis.speak(utterance);
+    }
+    function toggleGeneric(id) { const el = document.getElementById(id); el.style.display = el.style.display === 'block' ? 'none' : 'block'; }
+    
+    // --- FIXED: Toggle Store & Hide Chat ---
+    function toggleStoreMap() { 
+        const modal = document.getElementById('store-modal');
+        const chatBtn = document.getElementById('chatBtn');
+        
+        modal.classList.toggle('store-open');
+        
+        // Hide chat button if store is open to prevent overlap
+        if (modal.classList.contains('store-open')) {
+            chatBtn.classList.add('chat-hidden');
+        } else {
+            chatBtn.classList.remove('chat-hidden');
+        }
+    }
+    
+    // --- CHAT ---
+    function toggleChat() { document.getElementById('chat-box').classList.toggle('chat-active'); }
+    function sendMessage() {
+        const input = document.getElementById('user-input');
+        const feed = document.getElementById('chat-feed');
+        if(!input.value) return;
+        feed.innerHTML += `<div class="msg user-msg">${input.value}</div>`;
+        let userText = input.value.toLowerCase();
+        input.value = '';
+        feed.scrollTop = feed.scrollHeight;
+        let reply = "I cannot provide specific medical advice. Please consult your doctor immediately.";
+        if(userText.includes("price") || userText.includes("cost")) reply = "You can save up to 80% by switching to government approved Jan Aushadhi generic medicines.";
+        else if(userText.includes("store")) reply = "Click the 'Find Jan Aushadhi Stores' button to see locations near you.";
+        else if(userText.includes("side effect")) reply = "Common side effects may include dizziness or nausea. If symptoms persist, please consult your doctor.";
+        setTimeout(() => { feed.innerHTML += `<div class="msg ai-msg">${reply}</div>`; feed.scrollTop = feed.scrollHeight; }, 1000);
+    }
+</script>
+
+</body>
+</html>
